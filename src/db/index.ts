@@ -4,10 +4,18 @@ import * as schema from "./schema";
 
 // Trên Vercel: dùng Turso (TURSO_DATABASE_URL + TURSO_AUTH_TOKEN).
 // Chạy thử trên máy: nếu không có biến môi trường thì dùng file local.db.
-const url = process.env.TURSO_DATABASE_URL || "file:local.db";
-const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
+// Bỏ dấu cách, ngoặc kép và chữ "Bearer " nếu người dùng lỡ dán thừa.
+export function cleanEnv(v?: string) {
+  const s = (v || "").trim().replace(/^Bearer\s+/i, "").replace(/^["']+|["']+$/g, "").trim();
+  return s || undefined;
+}
 
-export const isDbConfigured = Boolean(process.env.TURSO_DATABASE_URL) || !process.env.VERCEL;
+export const dbUrl = cleanEnv(process.env.TURSO_DATABASE_URL);
+export const dbToken = cleanEnv(process.env.TURSO_AUTH_TOKEN);
+const url = dbUrl || "file:local.db";
+const authToken = dbToken;
+
+export const isDbConfigured = Boolean(dbUrl) || !process.env.VERCEL;
 
 const globalForDb = globalThis as unknown as { libsql?: Client; schemaReady?: Promise<void> };
 
